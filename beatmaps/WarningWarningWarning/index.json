@@ -7,6 +7,7 @@
     "offset": -20,
     "start": 0,
     "end": 422,
+    "preview": 163,
     "x": 3.5,
     "y": 3.5,
     "o": 0.0,
@@ -14,19 +15,19 @@
         {
             "id": "ver1",
             "name": "VER1",
-            "diff": "🤯",
+            "diff": "⚠️",
             "mapper": "丁教授"
         },
         {
             "id": "ver2",
             "name": "VER2",
-            "diff": "🫨",
+            "diff": "🚨",
             "mapper": "丁教授"
         },
         {
             "id": "ver3",
             "name": "VER3",
-            "diff": "🥴",
+            "diff": "🚧",
             "mapper": "丁教授"
         }
     ]
