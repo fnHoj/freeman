@@ -186,7 +186,7 @@ function render_hold(h: Direction[], b: Beatmap, x: number, y: number, o: number
 
 function render_beatmap(b: Beatmap, t: number, hand: boolean = false) {
     const {x, y, o} = stamp(b.trail, t);
-    let cx = x, cy = y;
+    let cx = x, cy = y, co = o;
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, 1280, 720);
     ctx.strokeStyle = "#333";
@@ -210,7 +210,7 @@ function render_beatmap(b: Beatmap, t: number, hand: boolean = false) {
     }
     ctx.stroke();
     mctx.stroke();
-    ctx.lineWidth = 32;
+    ctx.lineWidth = 16;
     mctx.strokeStyle = "#444";
     for (let i = 0; i < b.trail.length; i++) {
         mctx.beginPath();
@@ -233,15 +233,26 @@ function render_beatmap(b: Beatmap, t: number, hand: boolean = false) {
         const p = stamp(b.trail, t + b.at * i * 3);
         mctx.lineTo(50 * p.x, 50 * p.y);
         mctx.stroke();
-        ctx.strokeStyle = `alpha(from #fff / ${(1 - i) / 2})`;
+        ctx.strokeStyle = `alpha(from #8fc / ${(1 - i) / 2})`;
         mctx.strokeStyle = `alpha(from #fff / ${1 - i})`;
         mctx.beginPath();
         mctx.moveTo(50 * p.x, 50 * p.y);
-        ctx.beginPath();
-        segment(new Vec3(cy - y, 1, cx - x).rotY(-o), new Vec3(p.y - y, 1, p.x - x).rotY(-o));
-        ctx.stroke();
+        console.log(deg2rad(p.w), p.v);
+        if (deg2rad(p.w) <= p.v) {
+            ctx.beginPath();
+            segment(new Vec3(cy + Math.cos(deg2rad(co)) - y, 1, cx - Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y + Math.cos(deg2rad(p.o)) - y, 0, p.x - Math.sin(deg2rad(p.o)) - x).rotY(-o));
+            segment(new Vec3(cy + Math.cos(deg2rad(co)) - y, -1, cx - Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y + Math.cos(deg2rad(p.o)) - y, 0, p.x - Math.sin(deg2rad(p.o)) - x).rotY(-o));
+            ctx.stroke();
+        }
+        if (deg2rad(p.w) >= -p.v) {
+            ctx.beginPath();
+            segment(new Vec3(cy - Math.cos(deg2rad(co)) - y, 1, cx + Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y - Math.cos(deg2rad(p.o)) - y, 0, p.x + Math.sin(deg2rad(p.o)) - x).rotY(-o));
+            segment(new Vec3(cy - Math.cos(deg2rad(co)) - y, -1, cx + Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y - Math.cos(deg2rad(p.o)) - y, 0, p.x + Math.sin(deg2rad(p.o)) - x).rotY(-o));
+            ctx.stroke();
+        }
         cx = p.x;
         cy = p.y;
+        co = p.o;
     }
     mctx.stroke();
     mctx.lineWidth = 2;

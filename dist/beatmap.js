@@ -72,12 +72,13 @@ class TrailNode {
         const o = (this.o0 * (this.dt - t) + this.o1 * t) / this.dt;
         const c = Math.cos(deg2rad(o));
         const s = Math.sin(deg2rad(o));
+        const v = this.v0 + this.a * t;
         if (this.w) {
-            const v = (this.v0 * (this.dt - t) + this.v1 * t) / (this.wr * this.dt);
-            return { o, x: this.dx + v * s + this.b * c, y: this.dy - v * c + this.b * s };
+            const vr = (this.v0 * (this.dt - t) + this.v1 * t) / (this.wr * this.dt);
+            return { o, x: this.dx + vr * s + this.b * c, y: this.dy - vr * c + this.b * s, v, w: this.w };
         }
         const l = (this.v0 + this.a * t / 2) * t;
-        return { o, x: this.x0 + l * c, y: this.y0 + l * s };
+        return { o, x: this.x0 + l * c, y: this.y0 + l * s, v, w: this.w };
     }
 }
 class HandNode {
