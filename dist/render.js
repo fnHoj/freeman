@@ -114,7 +114,7 @@ function render_note(n, t, ar, x, y, o) {
         ctx.stroke();
     }
 }
-function render_hold(h, b, x, y, o) {
+function render_hold(h, t, b, x, y, o) {
     if (!h || t + b.at < h[0].t)
         return;
     const t1 = (t + b.at) * 2 - h[0].t;
@@ -167,6 +167,40 @@ function render_hold(h, b, x, y, o) {
     ctx.lineWidth = 16;
     ctx.stroke();
 }
+function render_trailnode(tr, t, ct, b, x, y, o) {
+    const td = 0.5 * b.at;
+    const rt = 0.8;
+    const pt1 = tr.at(tr.t1);
+    const ct1 = ct + td;
+    const p0 = tr.at(ct);
+    const p1 = tr.at(ct1);
+    if (ct >= tr.t1 || ct1 < tr.t0)
+        return;
+    let pl0 = ct < tr.t0
+        ? new Vec3(tr.y0 + rt * Math.cos(deg2rad(tr.o0)) - y, 1 - (tr.t0 - ct) / td, tr.x0 - rt * Math.sin(deg2rad(tr.o0)) - x).rotY(-o)
+        : new Vec3(p0.y + rt * Math.cos(deg2rad(p0.o)) - y, 1, p0.x - rt * Math.sin(deg2rad(p0.o)) - x).rotY(-o);
+    let pl1 = ct1 < tr.t1
+        ? new Vec3(p1.y + rt * Math.cos(deg2rad(p1.o)) - y, 0, p1.x - rt * Math.sin(deg2rad(p1.o)) - x).rotY(-o)
+        : new Vec3(pt1.y + rt * Math.cos(deg2rad(pt1.o)) - y, (ct1 - tr.t1) / td, pt1.x - rt * Math.sin(deg2rad(pt1.o)) - x).rotY(-o);
+    if (rt * deg2rad(p0.w) < p0.v) {
+        segment(pl0, pl1);
+        pl0.y *= -1;
+        pl1.y *= -1;
+        segment(pl0, pl1);
+    }
+    pl0 = ct < tr.t0
+        ? new Vec3(tr.y0 - rt * Math.cos(deg2rad(tr.o0)) - y, 1 - (tr.t0 - ct) / td, tr.x0 + rt * Math.sin(deg2rad(tr.o0)) - x).rotY(-o)
+        : new Vec3(p0.y - rt * Math.cos(deg2rad(p0.o)) - y, 1, p0.x + rt * Math.sin(deg2rad(p0.o)) - x).rotY(-o);
+    pl1 = ct1 < tr.t1
+        ? new Vec3(p1.y - rt * Math.cos(deg2rad(p1.o)) - y, 0, p1.x + rt * Math.sin(deg2rad(p1.o)) - x).rotY(-o)
+        : new Vec3(pt1.y - rt * Math.cos(deg2rad(pt1.o)) - y, (ct1 - tr.t1) / td, pt1.x + rt * Math.sin(deg2rad(pt1.o)) - x).rotY(-o);
+    if (rt * deg2rad(p0.w) > -p0.v) {
+        segment(pl0, pl1);
+        pl0.y *= -1;
+        pl1.y *= -1;
+        segment(pl0, pl1);
+    }
+}
 function render_beatmap(b, t, hand = false) {
     const { x, y, o } = stamp(b.trail, t);
     let cx = x, cy = y, co = o;
@@ -216,23 +250,9 @@ function render_beatmap(b, t, hand = false) {
         const p = stamp(b.trail, t + b.at * i * 3);
         mctx.lineTo(50 * p.x, 50 * p.y);
         mctx.stroke();
-        ctx.strokeStyle = `alpha(from #8fc / ${(1 - i) / 2})`;
         mctx.strokeStyle = `alpha(from #fff / ${1 - i})`;
         mctx.beginPath();
         mctx.moveTo(50 * p.x, 50 * p.y);
-        console.log(deg2rad(p.w), p.v);
-        if (deg2rad(p.w) <= p.v) {
-            ctx.beginPath();
-            segment(new Vec3(cy + Math.cos(deg2rad(co)) - y, 1, cx - Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y + Math.cos(deg2rad(p.o)) - y, 0, p.x - Math.sin(deg2rad(p.o)) - x).rotY(-o));
-            segment(new Vec3(cy + Math.cos(deg2rad(co)) - y, -1, cx - Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y + Math.cos(deg2rad(p.o)) - y, 0, p.x - Math.sin(deg2rad(p.o)) - x).rotY(-o));
-            ctx.stroke();
-        }
-        if (deg2rad(p.w) >= -p.v) {
-            ctx.beginPath();
-            segment(new Vec3(cy - Math.cos(deg2rad(co)) - y, 1, cx + Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y - Math.cos(deg2rad(p.o)) - y, 0, p.x + Math.sin(deg2rad(p.o)) - x).rotY(-o));
-            segment(new Vec3(cy - Math.cos(deg2rad(co)) - y, -1, cx + Math.sin(deg2rad(co)) - x).rotY(-o), new Vec3(p.y - Math.cos(deg2rad(p.o)) - y, 0, p.x + Math.sin(deg2rad(p.o)) - x).rotY(-o));
-            ctx.stroke();
-        }
         cx = p.x;
         cy = p.y;
         co = p.o;
@@ -243,8 +263,16 @@ function render_beatmap(b, t, hand = false) {
     mctx.moveTo(50 * x, 50 * y);
     mctx.lineTo(50 * (x + Math.cos(deg2rad(o))), 50 * (y + Math.sin(deg2rad(o))));
     mctx.stroke();
+    ctx.lineWidth = 16;
+    for (let ct = t; ct < t + 2 * b.at; ct += b.at / 2) {
+        ctx.strokeStyle = `alpha(from #8fc / ${(1 - (ct - t) / (2 * b.at)) / 2})`;
+        ctx.beginPath();
+        for (const tr of b.trail)
+            render_trailnode(tr, t, ct, b, x, y, o);
+        ctx.stroke();
+    }
     for (const h of b.holds)
-        render_hold(h.nodes, b, x, y, o);
+        render_hold(h.nodes, t, b, x, y, o);
     for (let i = b.notes.length - 1; i >= 0; i--)
         render_note(b.notes[i], t, b.at, x, y, o);
     if (hand) {
