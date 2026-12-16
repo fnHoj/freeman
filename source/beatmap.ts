@@ -168,8 +168,9 @@ class Beatmap {
     trail: TrailNode[];
     notes: Note[];
     holds: Hold[];
-    lh: HandNode[]
-    rh: HandNode[]
+    lh: HandNode[];
+    rh: HandNode[];
+    markers: {t: number, x: number, y: number, o: number, rh: boolean}[];
 
     constructor(id: string, name: string, diff: number, rank: number, mapper: string, ar: number) {
         this.id = id;
@@ -183,8 +184,12 @@ class Beatmap {
         this.holds = [];
         this.lh = [];
         this.rh = [];
+        this.markers = [];
     }
 };
+
+const rt = 1.2;
+const dm = 0.2;
 
 async function load_song(name: string): Promise<Song> {
     const data = await fetch(`beatmaps/${encodeURIComponent(name)}/index.json`).then(res => res.json());
@@ -192,27 +197,74 @@ async function load_song(name: string): Promise<Song> {
     for (const diff of data.diffs) {
         const bdata = await fetch(`beatmaps/${encodeURIComponent(name)}/${encodeURIComponent(diff.id)}.json`).then(res => res.json());
         const beatmap = new Beatmap(diff.id, diff.name, diff.diff, diff.rank, diff.mapper, bdata.ar / (60000 / song.bpm));
-        let x = song.x, y = song.y, o = song.o, t = -1e4, c = Math.cos(deg2rad(song.o)), s = Math.sin(deg2rad(song.o));
-        let v = 0, w = 0, tl = -Infinity, tr = -Infinity;
+        let x = song.x, y = song.y, o = song.o, t = -1e4;
+        let v = 0, w = 0, tl = 0, tr = 0, vm0 = 0, vm1 = 0;
         for (const n of bdata.trail) {
             const t1: number = n.t;
             const dt = t1 - t;
             const vn = typeof n.v === "number" ? n.v : v;
             const v1 = n.a ? vn : v;
-            const c1 = Math.cos(deg2rad(o + w * dt));
-            const s1 = Math.sin(deg2rad(o + w * dt));
-            const tr = new TrailNode(x, y, v, v1, o, w, t, dt);
+            const tn = new TrailNode(x, y, v, v1, o, w, t, dt);
             if (dt > 1e-8) {
-                beatmap.trail.push(tr);
-                ({x, y, o} = tr.at(t = t1));
-                c = c1;
-                s = s1;
+                beatmap.trail.push(tn);
+                vm0 = v - deg2rad(w) * rt;
+                vm1 = v1 - deg2rad(w) * rt;
+                if (vm0 >= 0 || vm1 >= 0) {
+                    let x1 = tl + dt * (vm0 + vm1) / 2;
+                    if (vm0 < 0) {
+                        tl = 0;
+                        x1 = vm1 ** 2 * dt / (2 * (vm1 - vm0));
+                    }
+                    else if (vm1 < 0) {
+                        x1 = tl + vm0 ** 2 * dt / (2 * (vm0 - vm1));
+                    }
+                    for (let xm = Math.ceil(tl / dm) * dm; xm < x1; xm += dm) {
+                        const tm = t + (vm0 === vm1 ? (xm - tl) / vm0 :
+                            dt / (vm1 - vm0) * (Math.sqrt(vm0 ** 2 + 2 * (xm - tl) * (vm1 - vm0) / dt) - vm0));
+                        const p = tn.at(tm);
+                        beatmap.markers.push({
+                            t: tm,
+                            x: p.x - rt * Math.sin(deg2rad(p.o)),
+                            y: p.y + rt * Math.cos(deg2rad(p.o)),
+                            o: p.o,
+                            rh: true
+                        });
+                    }
+                    tl = vm1 < 0 ? 0 : x1;
+                }
+                vm0 = v + deg2rad(w) * rt;
+                vm1 = v1 + deg2rad(w) * rt;
+                if (vm0 >= 0 || vm1 >= 0) {
+                    let x1 = tr + dt * (vm0 + vm1) / 2;
+                    if (vm0 < 0) {
+                        tr = 0;
+                        x1 = vm1 ** 2 * dt / (2 * (vm1 - vm0));
+                    }
+                    else if (vm1 < 0) {
+                        x1 = tr + vm0 ** 2 * dt / (2 * (vm0 - vm1));
+                    }
+                    for (let xm = Math.ceil(tr / dm) * dm; xm < x1; xm += dm) {
+                        const tm = t + (vm0 === vm1 ? (xm - tr) / vm0 :
+                            dt / (vm1 - vm0) * (Math.sqrt(vm0 ** 2 + 2 * (xm - tr) * (vm1 - vm0) / dt) - vm0));
+                        const p = tn.at(tm);
+                        beatmap.markers.push({
+                            t: tm,
+                            x: p.x + rt * Math.sin(deg2rad(p.o)),
+                            y: p.y - rt * Math.cos(deg2rad(p.o)),
+                            o: p.o,
+                            rh: false
+                        });
+                    }
+                    tr = vm1 < 0 ? 0 : x1;
+                }
+                ({x, y, o} = tn.at(t = t1));
             }
             v = vn;
             if (typeof n.w === "number")
                 w = n.w;
         }
         beatmap.trail.push(new TrailNode(x, y, 0, 0, o, 0, t, 1e4));
+        tl = tr = -Infinity;
         for (const n of bdata.notes) {
             const {x, y, o} = stamp(beatmap.trail, n.t);
             let p0 = new Vec3(1, 0, 0).rotY(-n.y).rotZ(o + n.x).add(new Vec3(x, y));
