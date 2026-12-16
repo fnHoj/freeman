@@ -29,6 +29,12 @@
             "name": "VER3",
             "diff": "🚧",
             "mapper": "丁教授"
+        },
+        {
+            "id": "ver4",
+            "name": "VER4",
+            "diff": "🚫",
+            "mapper": "丁教授"
         }
     ]
 }
