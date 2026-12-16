@@ -170,7 +170,7 @@ class Beatmap {
     holds: Hold[];
     lh: HandNode[];
     rh: HandNode[];
-    markers: {t: number, x: number, y: number, o: number, rh: boolean}[];
+    markers: {t: number, x: number, y: number, o: number, rh: boolean, v: number}[];
 
     constructor(id: string, name: string, diff: number, rank: number, mapper: string, ar: number) {
         this.id = id;
@@ -189,7 +189,7 @@ class Beatmap {
 };
 
 const rt = 1.2;
-const dm = 0.2;
+const dm = 0.25;
 
 async function load_song(name: string): Promise<Song> {
     const data = await fetch(`beatmaps/${encodeURIComponent(name)}/index.json`).then(res => res.json());
@@ -227,7 +227,8 @@ async function load_song(name: string): Promise<Song> {
                             x: p.x - rt * Math.sin(deg2rad(p.o)),
                             y: p.y + rt * Math.cos(deg2rad(p.o)),
                             o: p.o,
-                            rh: true
+                            rh: true,
+                            v: (vm0 * (tm - t) + vm1 * (t1 - tm)) / dt
                         });
                     }
                     tl = vm1 < 0 ? 0 : x1;
@@ -252,7 +253,8 @@ async function load_song(name: string): Promise<Song> {
                             x: p.x + rt * Math.sin(deg2rad(p.o)),
                             y: p.y - rt * Math.cos(deg2rad(p.o)),
                             o: p.o,
-                            rh: false
+                            rh: false,
+                            v: (vm0 * (tm - t) + vm1 * (t1 - tm)) / dt
                         });
                     }
                     tr = vm1 < 0 ? 0 : x1;

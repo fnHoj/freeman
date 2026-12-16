@@ -173,7 +173,7 @@ class Beatmap {
 }
 ;
 const rt = 1.2;
-const dm = 0.2;
+const dm = 0.25;
 async function load_song(name) {
     const data = await fetch(`beatmaps/${encodeURIComponent(name)}/index.json`).then(res => res.json());
     const song = new Song(data.title, data.artist, data.music, data.bpm, data.offset, data.start, data.end, data.x, data.y, data.o);
@@ -210,7 +210,8 @@ async function load_song(name) {
                             x: p.x - rt * Math.sin(deg2rad(p.o)),
                             y: p.y + rt * Math.cos(deg2rad(p.o)),
                             o: p.o,
-                            rh: true
+                            rh: true,
+                            v: (vm0 * (tm - t) + vm1 * (t1 - tm)) / dt
                         });
                     }
                     tl = vm1 < 0 ? 0 : x1;
@@ -235,7 +236,8 @@ async function load_song(name) {
                             x: p.x + rt * Math.sin(deg2rad(p.o)),
                             y: p.y - rt * Math.cos(deg2rad(p.o)),
                             o: p.o,
-                            rh: false
+                            rh: false,
+                            v: (vm0 * (tm - t) + vm1 * (t1 - tm)) / dt
                         });
                     }
                     tr = vm1 < 0 ? 0 : x1;

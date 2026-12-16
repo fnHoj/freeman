@@ -231,12 +231,15 @@ function render_beatmap(b, t, hand = false) {
     ctx.lineWidth = 12;
     for (const m of b.markers) {
         const d = (m.t - t) / b.at;
+        const s = 0.3 - m.v * 2 * Math.exp(-6 * (2 - d) * b.at);
         if (d >= 2 || d <= 0.25)
             continue;
-        ctx.strokeStyle = `alpha(from #8fc / ${d > 0.5 ? (2 - d) / 5 : 1.2 * d - 0.3})`;
+        ctx.strokeStyle = `alpha(from #8fc / ${d > 1 ? 0.3 * (2 - d) : d > 0.5 ? 0.3 : 1.2 * d - 0.3
+        // d > 0.5 ? (2 - d) / 5 : 1.2 * d - 0.3
+        })`;
         ctx.beginPath();
-        segment(new Vec3(m.y + 0.4 * Math.sin(deg2rad(m.o)) - y, 0, m.x + 0.4 * Math.cos(deg2rad(m.o)) - x).rotY(-o), new Vec3(m.y + 0.3 * Math.sin(deg2rad(m.o)) - y, 0.2, m.x + 0.3 * Math.cos(deg2rad(m.o)) - x).rotY(-o));
-        segment(new Vec3(m.y + 0.4 * Math.sin(deg2rad(m.o)) - y, 0, m.x + 0.4 * Math.cos(deg2rad(m.o)) - x).rotY(-o), new Vec3(m.y + 0.3 * Math.sin(deg2rad(m.o)) - y, -0.2, m.x + 0.3 * Math.cos(deg2rad(m.o)) - x).rotY(-o));
+        segment(new Vec3(m.y + (s + 0.1) * Math.sin(deg2rad(m.o)) - y, 0, m.x + (s + 0.1) * Math.cos(deg2rad(m.o)) - x).rotY(-o), new Vec3(m.y + s * Math.sin(deg2rad(m.o)) - y, 0.2, m.x + s * Math.cos(deg2rad(m.o)) - x).rotY(-o));
+        segment(new Vec3(m.y + (s + 0.1) * Math.sin(deg2rad(m.o)) - y, 0, m.x + (s + 0.1) * Math.cos(deg2rad(m.o)) - x).rotY(-o), new Vec3(m.y + s * Math.sin(deg2rad(m.o)) - y, -0.2, m.x + s * Math.cos(deg2rad(m.o)) - x).rotY(-o));
         ctx.stroke();
     }
     for (const h of b.holds)
