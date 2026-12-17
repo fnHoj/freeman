@@ -1,0 +1,23 @@
+{
+    "title": "You spin my world",
+    "artist": "happy30",
+    "cover": "",
+    "music": "YouSpinMyWorld.mp3",
+    "bpm": 196,
+    "offset": 466,
+    "start": -8,
+    "end": 588,
+    "preview": 128,
+    "x": 0.8,
+    "y": 2.2,
+    "o": 70,
+    "diffs": [
+        {
+            "id": "tutorial",
+            "name": "TUTORIAL",
+            "diff": 3,
+            "rank": 0,
+            "mapper": "叶帅"
+        }
+    ]
+}

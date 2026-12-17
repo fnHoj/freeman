@@ -1,4 +1,5 @@
 const ti = document.getElementById("t") as HTMLInputElement;
+const tn = document.getElementById("tn") as HTMLInputElement;
 const pi = document.getElementById("p") as HTMLInputElement;
 const hi = document.getElementById("h") as HTMLInputElement;
 const diff = document.getElementById("diff") as HTMLSelectElement;
@@ -74,18 +75,27 @@ async function init_song(s: Song, d: number) {
         requestAnimationFrame(frame);
         render_beatmap(s.diffs[d], t, hi.checked);
         if (playing)
-            ti.value = t = (1000 * (audioContext.currentTime - startTime) * speed - s.offset) * (s.bpm / 60000) as any;
+            tn.value = ((ti.value = t =
+                (1000 * (audioContext.currentTime - startTime) * speed - s.offset) * (s.bpm / 60000) as any
+            ) as number).toFixed(2);
     }
 
     document.title = `${s.title} - FREEMAN`;
     diff.classList.add(`rank-${s.diffs[d].rank}`);
     diff.innerHTML = s.diffs.map((b, i) => `<option value="${i}"${i == d ? " selected=\"selected\"" : ""} class="rank-${b.rank}">${escapeHTML(b.name)} ${difficulty(b.diff)}</option><optgroup label="谱师：${escapeHTML(b.mapper)}"></optgroup>`).join();
     title.innerHTML = `${escapeHTML(s.artist)} · <b>${escapeHTML(s.title)}</b>`;
-    ti.min = s.start as any;
-    ti.max = s.end as any;
-    ti.value = (t = s.start) as any;
+    tn.min = ti.min = s.start as any;
+    tn.max = ti.max = s.end as any;
+    tn.value = ti.value = (t = s.start) as any;
     ti.addEventListener("input", () => {
-        t = Number.parseFloat(ti.value);
+        tn.value = (t = Number.parseFloat(ti.value)) as any;
+        if (playing) {
+            stop();
+            play();
+        }
+    });
+    tn.addEventListener("input", () => {
+        ti.value = (t = Number.parseFloat(tn.value)) as any;
         if (playing) {
             stop();
             play();
