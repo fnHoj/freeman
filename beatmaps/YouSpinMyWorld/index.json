@@ -1,7 +1,7 @@
 {
     "title": "You spin my world",
     "artist": "happy30",
-    "cover": "",
+    "cover": "AsTheWindBlows.webp",
     "music": "YouSpinMyWorld.mp3",
     "bpm": 196,
     "offset": 466,
@@ -9,8 +9,8 @@
     "end": 588,
     "preview": 128,
     "x": 0.8,
-    "y": 2.2,
-    "o": 70,
+    "y": 1.2,
+    "o": 80,
     "diffs": [
         {
             "id": "tutorial",
