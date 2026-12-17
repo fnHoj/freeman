@@ -193,7 +193,6 @@ function render_beatmap(b, t, hand = false) {
     }
     ctx.stroke();
     mctx.stroke();
-    ctx.lineWidth = 32;
     mctx.strokeStyle = "#444";
     for (let i = 0; i < b.trail.length; i++) {
         mctx.beginPath();
@@ -220,9 +219,6 @@ function render_beatmap(b, t, hand = false) {
         mctx.strokeStyle = `alpha(from #fff / ${1 - i})`;
         mctx.beginPath();
         mctx.moveTo(50 * p.x, 50 * p.y);
-        ctx.beginPath();
-        segment(new Vec3(cy - y, 1, cx - x).rotY(-o), new Vec3(p.y - y, 1, p.x - x).rotY(-o));
-        ctx.stroke();
         cx = p.x;
         cy = p.y;
     }
@@ -232,6 +228,20 @@ function render_beatmap(b, t, hand = false) {
     mctx.moveTo(50 * x, 50 * y);
     mctx.lineTo(50 * (x + Math.cos(deg2rad(o))), 50 * (y + Math.sin(deg2rad(o))));
     mctx.stroke();
+    ctx.lineWidth = 12;
+    for (const m of b.markers) {
+        const d = (m.t - t) / b.at;
+        const s = 0.3 - m.v * 2 * Math.exp(-6 * (2 - d) * b.at);
+        if (d >= 2 || d <= 0.25)
+            continue;
+        ctx.strokeStyle = `alpha(from #8fc / ${d > 1 ? 0.3 * (2 - d) : d > 0.5 ? 0.3 : 1.2 * d - 0.3
+        // d > 0.5 ? (2 - d) / 5 : 1.2 * d - 0.3
+        })`;
+        ctx.beginPath();
+        segment(new Vec3(m.y + (s + 0.1) * Math.sin(deg2rad(m.o)) - y, 0, m.x + (s + 0.1) * Math.cos(deg2rad(m.o)) - x).rotY(-o), new Vec3(m.y + s * Math.sin(deg2rad(m.o)) - y, 0.2, m.x + s * Math.cos(deg2rad(m.o)) - x).rotY(-o));
+        segment(new Vec3(m.y + (s + 0.1) * Math.sin(deg2rad(m.o)) - y, 0, m.x + (s + 0.1) * Math.cos(deg2rad(m.o)) - x).rotY(-o), new Vec3(m.y + s * Math.sin(deg2rad(m.o)) - y, -0.2, m.x + s * Math.cos(deg2rad(m.o)) - x).rotY(-o));
+        ctx.stroke();
+    }
     for (const h of b.holds)
         render_hold(h.nodes, b, x, y, o);
     for (let i = b.notes.length - 1; i >= 0; i--)
