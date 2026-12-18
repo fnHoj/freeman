@@ -77,7 +77,7 @@ with open("source.json") as source:
                     "rh": c["rh"]
                 })
 
-with open("debug.json", "w") as beatmap:
+with open("liberity.json", "w") as beatmap:
     dump({
         "ar": 512,
         "trail": [

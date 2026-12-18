@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 0 50 10">
+    <defs>
+        <style>
+            :root {
+                color-scheme: dark;
+                background-color: #000;
+                transform: skewX(-10deg);
+            }
+        </style>
+    </defs>
+    <polygon fill="#f05" points="0,0 0,10 3,10 3,2 8,2 9,0"/>
+    <polygon fill="#0cf" points="4,3 4,10 7,10 7,5 10,5 11,3"/>
+    <polygon fill="#fc1" points="12,3 10.25,6.5 12,10 18.5,10 17.5,8 13.75,8 13.125,6.75 14,5 15,5 14,7 16.5,7 18.5,3"/>
+    <polygon fill="#fc1" points="19.5,3 17.75,6.5 19.5,10 26,10 25,8 21.25,8 20.625,6.75 21.5,5 22.5,5 21.5,7 24,7 26,3"/>
+    <polygon fill="#0d8" points="27,10 25.5,7 27.5,3 28.5,3 30,6 31.5,3 32.5,3 34.5,7 33,10 31.75,7.5 30.5,10 29.5,10 28.25,7.5"/>
+    <polygon fill="#0d8" points="34,10 37.5,3 38.5,3 42,10 39,10 38,8 37,10"/>
+    <polygon fill="#acd" points="39.5,3.5 39.5,0 42,0 44.5,5 44.5,0 47.5,0 47.5,10 44.5,10 42,5.5 42,8.5"/>
+</svg>
